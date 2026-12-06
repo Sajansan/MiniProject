@@ -1,58 +1,65 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EstateHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+EstateHub is a property listing manager for the OUSL EEI3347 Web Technology Mini Project 2026. Members can browse the shared catalogue, see who published each listing, and manage their own properties.
 
-## About Laravel
+## Setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Run these commands from the real-estate directory. Use PHP 8.4 or newer with PDO MySQL, PDO SQLite, XML, Fileinfo and Mbstring, plus Composer. Set the PHP upload limit to at least 5 MB and the request limit above 5 MB so the application can accept its maximum image size.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+composer install
+composer check-platform-reqs
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Keep the existing Aiven environment file in place. On a new machine, provision the configuration securely and ensure the app has an application key and the correct CA path. Generate a key only if the application does not already have one. Keep debug mode disabled on shared or deployed instances.
 
-## Contributing
+Check the active MySQL connection before applying migrations. The command below prints the selected database name on success and reports a generic error on failure. Proceed only if it prints real_estate_db.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sh
+php <<'PHP'
+<?php
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
 
-## Code of Conduct
+try {
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $connection = $app['db']->connection();
+    if ($connection->getDriverName() !== 'mysql') {
+        throw new RuntimeException();
+    }
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    $database = $connection->selectOne('SELECT DATABASE() AS name')->name;
+    if ($database !== 'real_estate_db') {
+        throw new RuntimeException();
+    }
 
-## Security Vulnerabilities
+    echo $database.PHP_EOL;
+} catch (Throwable $error) {
+    error_log('Could not verify the real_estate_db MySQL connection.');
+    exit(1);
+}
+PHP
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+php artisan migrate --force
+php artisan serve
+```
 
-## License
+Open the address printed by Artisan and register a test member. Blade loads Bootstrap 5 from jsDelivr and serves the project CSS and JavaScript from public. The application can serve its pages without running Node or building assets. Listing images are stored under storage/app/private and served through a signed-in route.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Verification
+
+```sh
+php artisan route:list --except-vendor
+composer test
+```
+
+Feature tests boot Laravel with in-memory SQLite and use a fake local disk for uploaded files. The test base class checks the active connection before database setup.
+
+## Architecture for the viva
+
+- Routes in routes/web.php use Laravel's guest and auth middleware. AuthController validates registrations and credentials, uses Laravel's session guard, and regenerates or invalidates the session when authentication changes.
+- User has many properties, and each Property belongs to one user. The database enforces that association with a foreign key. The controller creates listings through the signed-in user's relationship, and the catalogue eager-loads publisher names.
+- PropertyPolicy protects the edit, update and delete routes. SavePropertyRequest validates the submitted fields and the image type, size and dimensions. Price is stored as a decimal and displayed in LKR. The listing date comes from created_at.
+- Blade templates escape listing data and include CSRF tokens on forms. Laravel's query builder binds input through Eloquent, and explicit fillable fields prevent mass assignment of ownership. Image replacement and deletion remove obsolete files after the database change succeeds.

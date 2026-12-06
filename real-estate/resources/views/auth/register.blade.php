@@ -1,0 +1,32 @@
+@extends('layouts.app')
+
+@section('title', 'Create account')
+
+@section('content')
+<section class="auth-panel surface mx-auto">
+    <h1>Create an account</h1>
+    <p class="text-secondary mb-4">Join EstateHub to explore and publish properties.</p>
+    <form method="POST" action="{{ route('register') }}">
+        @csrf
+        <div class="mb-3">
+            <label class="form-label" for="name">Full name</label>
+            <input @class(['form-control', 'is-invalid' => $errors->has('name')]) id="name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="255" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <input @class(['form-control', 'is-invalid' => $errors->has('email')]) id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input @class(['form-control', 'is-invalid' => $errors->has('password')]) id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-help" required>
+            <p class="form-text mb-0" id="password-help">Use at least 8 characters.</p>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="password_confirmation">Confirm password</label>
+            <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Create account</button>
+    </form>
+    <p class="mt-4 mb-0 text-center">Already registered? <a href="{{ route('login') }}">Sign in</a></p>
+</section>
+@endsection
