@@ -48,6 +48,25 @@ php artisan serve
 
 Open the address printed by Artisan and register a test member. Blade loads Bootstrap 5 from jsDelivr and serves the project CSS and JavaScript from public. The application can serve its pages without running Node or building assets. Listing images are stored under storage/app/private and served through a signed-in route.
 
+## Image uploads on Windows
+
+From the same PowerShell terminal you use to run Artisan, run:
+
+```powershell
+php --ini
+php -r "echo ini_get('upload_max_filesize'), PHP_EOL, ini_get('post_max_size'), PHP_EOL;"
+```
+
+Open the loaded php.ini reported by the first command and use these values to enable the full 5 MB application limit:
+
+```ini
+file_uploads = On
+upload_max_filesize = 5M
+post_max_size = 8M
+```
+
+Restart php artisan serve after changing PHP settings. The listing form shows the effective server limit. Use a JPEG, PNG or WebP photo up to 6000 × 6000 pixels. Private listing images are served by Laravel after sign-in.
+
 ## Verification
 
 ```sh

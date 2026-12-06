@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
-@php($editing = $property->exists)
+@php
+    $editing = $property->exists;
+    $maxImageBytes = min(
+        \App\Http\Requests\SavePropertyRequest::IMAGE_LIMIT_KB * 1024,
+        \Symfony\Component\HttpFoundation\File\UploadedFile::getMaxFilesize()
+    );
+@endphp
 @section('title', $editing ? 'Edit listing' : 'New listing')
 
 @section('content')
@@ -40,8 +46,11 @@
             @if ($editing)
                 <img class="current-image d-block mb-2" src="{{ route('properties.image', $property) }}" alt="Current property image">
             @endif
-            <input @class(['form-control', 'is-invalid' => $errors->has('property_image')]) id="property_image" name="property_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help" @required(! $editing)>
-            <p class="form-text mb-0" id="image-help">JPEG, PNG or WebP, up to 5 MB. @if ($editing) Leave empty to keep the current image. @endif</p>
+            <input @class(['form-control', 'is-invalid' => $errors->has('property_image')]) id="property_image" name="property_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help" data-max-bytes="{{ $maxImageBytes }}" @required(! $editing)>
+            <p class="form-text mb-0" id="image-help">JPEG, PNG or WebP, up to {{ number_format($maxImageBytes / 1048576, 2, '.', '') }} MB on this server. Maximum dimensions are 6000 × 6000 pixels. @if ($editing) Leave empty to keep the current image. @endif</p>
+            @error('property_image')
+                <p class="invalid-feedback mb-0">{{ $message }}</p>
+            @enderror
         </div>
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">{{ $editing ? 'Save changes' : 'Publish listing' }}</button>
