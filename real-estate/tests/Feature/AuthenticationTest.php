@@ -76,4 +76,14 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_auth_pages_render_password_visibility_toggles(): void
+    {
+        $this->get(route('login'))->assertOk()
+            ->assertSee('data-password-toggle="password"', false);
+
+        $this->get(route('register'))->assertOk()
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false);
+    }
 }

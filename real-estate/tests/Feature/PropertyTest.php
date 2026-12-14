@@ -12,7 +12,10 @@ class PropertyTest extends TestCase
 
     public function test_members_can_publish_browse_and_filter_their_listings(): void
     {
-        $owner = User::factory()->create(['name' => 'Property Publisher']);
+        $owner = User::factory()->create([
+            'name' => 'Property Publisher',
+            'email' => 'publisher@example.test',
+        ]);
         $other = User::factory()->create();
         $other->properties()->create([...$this->details(), 'title' => 'Hilltop Cottage']);
 
@@ -26,8 +29,11 @@ class PropertyTest extends TestCase
             ->assertSee('Garden House')
             ->assertSee('Hilltop Cottage')
             ->assertSee('Property Publisher')
+            ->assertSee('publisher@example.test')
             ->assertSee('LKR 12,500,000.00');
         $this->get(route('properties.mine'))->assertOk()
+            ->assertSee('Property Publisher')
+            ->assertSee('publisher@example.test')
             ->assertSee('Garden House')->assertDontSee('Hilltop Cottage');
     }
 

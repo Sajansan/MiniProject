@@ -7,6 +7,13 @@
     <div>
         <h1>{{ $mine ? 'My listings' : 'All properties' }}</h1>
         <p class="mb-0">{{ $mine ? 'Manage the properties you have published.' : 'Browse properties published by the EstateHub community.' }}</p>
+        @auth
+            <div class="dashboard-user" aria-label="Signed in account">
+                <span class="dashboard-user-name">{{ auth()->user()->name }}</span>
+                <span aria-hidden="true">·</span>
+                <span class="dashboard-user-email">{{ auth()->user()->email }}</span>
+            </div>
+        @endauth
     </div>
     <a class="btn btn-primary" href="{{ route('properties.create') }}">+ New listing</a>
 </header>

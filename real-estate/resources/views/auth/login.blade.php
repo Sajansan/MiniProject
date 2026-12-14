@@ -14,7 +14,10 @@
         </div>
         <div class="mb-4">
             <label class="form-label" for="password">Password</label>
-            <input @class(['form-control', 'is-invalid' => $errors->has('password')]) id="password" name="password" type="password" autocomplete="current-password" required>
+            <div class="input-group has-validation">
+                <input @class(['form-control', 'is-invalid' => $errors->has('password')]) id="password" name="password" type="password" autocomplete="current-password" required>
+                <x-password-toggle target="password" />
+            </div>
         </div>
         <button class="btn btn-primary w-100" type="submit">Sign in</button>
     </form>
