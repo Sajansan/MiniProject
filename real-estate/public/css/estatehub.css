@@ -120,12 +120,6 @@ h1 {
     overflow-wrap: anywhere;
 }
 
-.property-image {
-    height: 220px;
-    object-fit: cover;
-    background-color: #e3eee6;
-}
-
 .property-price {
     color: var(--estate-green);
     font-weight: 750;
@@ -158,13 +152,6 @@ h1 {
 .card-footer {
     background: #f8faf8;
     border-color: var(--estate-line);
-}
-
-.current-image {
-    width: 160px;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: .5rem;
 }
 
 .empty-state {

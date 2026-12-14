@@ -15,7 +15,6 @@
     @forelse ($properties as $property)
         <div class="col-md-6 col-xl-4">
             <article class="card property-card h-100">
-                <img src="{{ route('properties.image', $property) }}" class="card-img-top property-image" alt="{{ $property->title }}" loading="lazy">
                 <div class="card-body">
                     <p class="property-price">LKR {{ number_format((float) $property->price, 2) }}</p>
                     <h2 class="h5 card-title">{{ $property->title }}</h2>

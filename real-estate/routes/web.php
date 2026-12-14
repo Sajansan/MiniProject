@@ -19,7 +19,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-listings', [PropertyController::class, 'mine'])->name('properties.mine');
     Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
     Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
-    Route::get('/properties/{property}/image', [PropertyController::class, 'image'])->name('properties.image');
     Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->can('update', 'property')->name('properties.edit');
     Route::put('/properties/{property}', [PropertyController::class, 'update'])->can('update', 'property')->name('properties.update');
     Route::delete('/properties/{property}', [PropertyController::class, 'destroy'])->can('delete', 'property')->name('properties.destroy');
