@@ -86,4 +86,17 @@ class AuthenticationTest extends TestCase
             ->assertSee('data-password-toggle="password"', false)
             ->assertSee('data-password-toggle="password_confirmation"', false);
     }
+
+    public function test_registration_rejects_invalid_name_email_and_short_password(): void
+    {
+        $this->post(route('register'), [
+            'name' => '1234',
+            'email' => 'invalid@nodomain',
+            'password' => 'short',
+            'password_confirmation' => 'short',
+        ])->assertSessionHasErrors(['name', 'email', 'password']);
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
 }

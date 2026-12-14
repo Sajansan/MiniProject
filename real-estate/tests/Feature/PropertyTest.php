@@ -76,9 +76,17 @@ class PropertyTest extends TestCase
     public function test_invalid_listing_values_are_rejected(): void
     {
         $this->actingAs(User::factory()->create())->post(route('properties.store'), [
-            ...$this->details(),
+            'title' => 'Hi',
+            'description' => 'Ok',
+            'location' => 'A',
             'price' => '1.001',
             'contact_number' => '123',
+        ])->assertSessionHasErrors(['title', 'description', 'location', 'price', 'contact_number']);
+
+        $this->post(route('properties.store'), [
+            ...$this->details(),
+            'price' => '0',
+            'contact_number' => '+94 77 123 4567 890123',
         ])->assertSessionHasErrors(['price', 'contact_number']);
 
         $this->assertDatabaseCount('properties', 0);

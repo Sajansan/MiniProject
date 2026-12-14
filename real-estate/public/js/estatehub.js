@@ -35,3 +35,34 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         }
     });
 });
+
+document.querySelectorAll('[data-match-password]').forEach((confirmInput) => {
+    const sourceId = confirmInput.getAttribute('data-match-password');
+    const sourceInput = sourceId ? document.getElementById(sourceId) : null;
+    if (!sourceInput) {
+        return;
+    }
+
+    const syncPasswordMatch = () => {
+        if (confirmInput.value && confirmInput.value !== sourceInput.value) {
+            confirmInput.setCustomValidity('Passwords do not match.');
+        } else {
+            confirmInput.setCustomValidity('');
+        }
+    };
+
+    sourceInput.addEventListener('input', syncPasswordMatch);
+    confirmInput.addEventListener('input', syncPasswordMatch);
+});
+
+document.querySelectorAll('[data-require-non-blank]').forEach((field) => {
+    const syncNonBlank = () => {
+        if (field.value.length > 0 && field.value.trim().length === 0) {
+            field.setCustomValidity('This field cannot be blank.');
+        } else {
+            field.setCustomValidity('');
+        }
+    };
+
+    field.addEventListener('input', syncNonBlank);
+});

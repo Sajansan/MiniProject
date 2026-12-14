@@ -17,11 +17,11 @@
 
         <div class="mb-3">
             <label class="form-label" for="title">Property title</label>
-            <input @class(['form-control', 'is-invalid' => $errors->has('title')]) id="title" name="title" value="{{ old('title', $property->title) }}" maxlength="255" required>
+            <input @class(['form-control', 'is-invalid' => $errors->has('title')]) id="title" name="title" type="text" value="{{ old('title', $property->title) }}" minlength="3" maxlength="255" pattern=".*\S.*" title="Enter a property title (at least 3 non-space characters)." required>
         </div>
         <div class="mb-3">
             <label class="form-label" for="location">Location or address</label>
-            <input @class(['form-control', 'is-invalid' => $errors->has('location')]) id="location" name="location" value="{{ old('location', $property->location) }}" maxlength="255" required>
+            <input @class(['form-control', 'is-invalid' => $errors->has('location')]) id="location" name="location" type="text" value="{{ old('location', $property->location) }}" minlength="2" maxlength="255" pattern=".*\S.*" title="Enter a location or address (at least 2 non-space characters)." required>
         </div>
         <div class="row g-3 mb-3">
             <div class="col-sm-6">
@@ -30,12 +30,12 @@
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="contact_number">Contact number</label>
-                <input @class(['form-control', 'is-invalid' => $errors->has('contact_number')]) id="contact_number" name="contact_number" type="tel" value="{{ old('contact_number', $property->contact_number) }}" maxlength="25" required>
+                <input @class(['form-control', 'is-invalid' => $errors->has('contact_number')]) id="contact_number" name="contact_number" type="tel" value="{{ old('contact_number', $property->contact_number) }}" minlength="7" maxlength="25" pattern="^\+?(?:[0-9 ()-]*\d){7,15}[0-9 ()-]*$" title="Enter 7 to 15 digits using numbers, spaces, +, -, or parentheses." required>
             </div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="description">Description</label>
-            <textarea @class(['form-control', 'is-invalid' => $errors->has('description')]) id="description" name="description" rows="5" maxlength="5000" required>{{ old('description', $property->description) }}</textarea>
+            <textarea @class(['form-control', 'is-invalid' => $errors->has('description')]) id="description" name="description" rows="5" minlength="5" maxlength="5000" data-require-non-blank required>{{ old('description', $property->description) }}</textarea>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">{{ $editing ? 'Save changes' : 'Publish listing' }}</button>

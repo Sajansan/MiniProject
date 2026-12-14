@@ -19,13 +19,16 @@ class AuthController extends Controller
             $request->merge(['email' => Str::lower(trim($email))]);
         }
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'min:2', 'max:255', 'regex:/\p{L}/u'],
+            'email' => ['required', 'string', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed', function ($attribute, $value, $fail) {
                 if (strlen($value) > 72) {
                     $fail('The password must fit within 72 bytes.');
                 }
             }],
+        ], [
+            'name.regex' => 'The name must contain at least one letter.',
+            'email.regex' => 'Please enter a valid email address with a domain name.',
         ]);
 
         try {
